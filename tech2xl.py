@@ -52,7 +52,7 @@ commands = [["show", "sh"],
             ["detail"]]
 
 
-int_types = ["Ethernet", "FastEthernet", "FDDI", "GigabitEthernet", "Gigabit", "TenGigabit", "Serial", "ATM", "Port-channel",
+int_types = ["Ethernet", "FastEthernet", "FDDI", "GigabitEthernet", "Gigabit", "TenGigabitEthernet", "Serial", "ATM", "Port-channel",
              "Tunnel", "Loopback","TwentyFiveGigE", "HundredGigE", "AppGigabitEthernet", "FortyGigabitEthernet" ]
 
 # Initialized the collections.OrderedDictionary that will store all the info
@@ -236,18 +236,19 @@ for arg in sys.argv[2:]:
                         intinfo[name][item]["DLCI"] = int(m.group(1))
                         continue
 
-                    m = re.search(r"^ ip address ([\d|]+) ([\d|]+)", line)
+                    m = re.search(r"^ ip address ([\d|.]+) ([\d|.]+)", line)
                     if m:
                         intinfo[name][item]['IP address'] = m.group(1)
                         intinfo[name][item]['Mask'] = m.group(2)
                         intinfo[name][item]['Mask bits'] = masks.index(m.group(2)) + 1
 
                         m = re.search(r"(\d+)\.(\d+)\.(\d+)\.(\d+)", intinfo[name][item]['IP address'])
-                        
+
                         a = int(m.group(1))
                         b = int(m.group(2))
                         c = int(m.group(3))
                         d = int(m.group(4))
+
 
                         m = re.search(r"(\d+)\.(\d+)\.(\d+)\.(\d+)", intinfo[name][item]['Mask'])
                         
@@ -255,6 +256,7 @@ for arg in sys.argv[2:]:
                                                          str(b & int(m.group(2))) + '.' + \
                                                          str(c & int(m.group(3))) + '.' + \
                                                          str(d & int(m.group(4)))
+
                         continue
 
             # processes "show version" command or section of sh tech
@@ -529,8 +531,8 @@ for arg in sys.argv[2:]:
             if command == 'show inventory' and name != '':
 
                 # extracts information as per patterns
-                # m = re.search('NAME: .* on Slot (\d+) SubSlot (\d+)\", DESCR: \"(.+)\"', line)
-                m = re.search('NAME:\"(.+)\", DESCR: \"(.+)\"', line)
+                m = re.search(r'NAME: .* on Slot (\d+) SubSlot (\d+)\", DESCR: \"(.+)\"', line)
+                # m = re.search('NAME:\"(.+)\", DESCR: \"(.+)\"', line)
                 if m:
                     slot = m.group(1)
                     subslot = m.group(2)
@@ -553,7 +555,7 @@ for arg in sys.argv[2:]:
                         diaginfo[name + item] = collections.OrderedDict(zip(diagfields, [''] * len(diagfields)))
                     diaginfo[name + item]['Name'] = name
                     diaginfo[name + item]['Slot'] = slot
-                #    diaginfo[name + item]['Subslot'] = subslot
+                    diaginfo[name + item]['Subslot'] = subslot
                     diaginfo[name + item]['Description'] = m.group(2)
 
                     continue
